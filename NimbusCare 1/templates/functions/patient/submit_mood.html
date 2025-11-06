@@ -1,0 +1,145 @@
+{% extends 'dashboards/dashboard_patient.html' %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-lg mt-4">
+                <div class="card-header bg-gradient-primary-to-secondary text-white">
+                    <h3 class="text-center font-weight-light my-2">
+                        <i class="fas fa-brain me-2"></i>Daily Mood Tracker
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="text-center mb-4">
+                            <div id="moodEmoji" class="display-1 mb-2">😐</div>
+                            <h4 id="moodLabel" class="mb-3">Neutral</h4>
+                        </div>
+                        
+                        <div class="form-group mb-4">
+                            <label for="{{ form.mood_level.id_for_label }}" class="form-label">
+                                <i class="fas fa-sliders-h me-2"></i>Mood Level (1–10)
+                            </label>
+                            {{ form.mood_level }}
+                            <div class="d-flex justify-content-between mt-2">
+                                <small>Very Low</small>
+                                <small>Very High</small>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mb-4">
+                            <label for="{{ form.note.id_for_label }}" class="form-label">
+                                <i class="fas fa-edit me-2"></i>Notes About Your Day
+                            </label>
+                            {{ form.note }}
+                            <div class="form-text">Optional: Share what's affecting your mood today</div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-cloud-upload-alt me-2"></i>Submit Mood
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3">
+                    <div class="small">
+                        <i class="fas fa-chart-line me-1"></i> Track your progress in your <a href="#">mood history</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .bg-gradient-primary-to-secondary {
+        background: linear-gradient(135deg, #6a14eb 0%, #2575fc 100%);
+    }
+    
+    .form-range::-webkit-slider-thumb {
+        background: #6a14eb;
+        width: 24px;
+        height: 24px;
+    }
+    
+    .form-range::-moz-range-thumb {
+        background: #6a14eb;
+        width: 24px;
+        height: 24px;
+    }
+    
+    .form-range::-ms-thumb {
+        background: #6a14eb;
+        width: 24px;
+        height: 24px;
+    }
+    
+    .form-range:focus::-webkit-slider-thumb {
+        box-shadow: 0 0 0 1px #fff, 0 0 0 0.25rem rgba(106, 20, 235, 0.25);
+    }
+    
+    textarea {
+        min-height: 120px;
+        border-radius: 0.5rem !important;
+    }
+    
+    #moodEmoji {
+        transition: all 0.3s ease;
+        transform: scale(1.2);
+    }
+    
+    @media (max-width: 768px) {
+        .card {
+            margin-top: 1rem !important;
+        }
+    }
+</style>
+
+<script>
+    const moodData = {
+        1: { label: "Very Depressed", emoji: "😭", color: "#dc3545" },
+        2: { label: "Depressed", emoji: "😢", color: "#e35d6a" },
+        3: { label: "Low", emoji: "😞", color: "#ea838d" },
+        4: { label: "Tired", emoji: "😴", color: "#f1a9b0" },
+        5: { label: "Neutral", emoji: "😐", color: "#6c757d" },
+        6: { label: "Okay", emoji: "🙂", color: "#8bd1a4" },
+        7: { label: "Good", emoji: "😊", color: "#66c68a" },
+        8: { label: "Happy", emoji: "😄", color: "#42ba70" },
+        9: { label: "Excited", emoji: "😆", color: "#2da85f" },
+        10: { label: "Ecstatic", emoji: "🤩", color: "#1a964e" }
+    };
+
+    function updateMoodDisplay(value) {
+        const mood = moodData[value] || moodData[5];
+        document.getElementById("moodLabel").innerText = mood.label;
+        document.getElementById("moodEmoji").innerText = mood.emoji;
+        document.getElementById("moodEmoji").style.color = mood.color;
+        document.getElementById("moodLabel").style.color = mood.color;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const slider = document.getElementById("moodSlider");
+        if (slider) {
+            updateMoodDisplay(slider.value);
+            slider.addEventListener("input", function() {
+                updateMoodDisplay(this.value);
+            });
+        }
+        
+        // Add animation to emoji on load
+        const emoji = document.getElementById("moodEmoji");
+        emoji.style.transform = "scale(1.5)";
+        setTimeout(() => {
+            emoji.style.transform = "scale(1.2)";
+        }, 300);
+    });
+</script>
+{% endblock %}

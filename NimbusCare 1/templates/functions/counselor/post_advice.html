@@ -1,0 +1,152 @@
+{% extends 'dashboards/dashboard_counselor.html' %}
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0"><i class="fas fa-edit me-2"></i>Post Advice Article</h2>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form method="post" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="form-floating mb-3">
+                            {{ form.title }}
+                            <label for="{{ form.title.id_for_label }}">Article Title</label>
+                            <div class="invalid-feedback">
+                                Please provide a title for your article.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group mb-4">
+                    <label for="{{ form.content.id_for_label }}" class="form-label">
+                        <i class="fas fa-align-left me-2"></i>Article Content
+                    </label>
+                    {{ form.content }}
+                    <div class="form-text">Use markdown formatting for rich text (headings, lists, links)</div>
+                </div>
+                
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                        <i class="fas fa-paper-plane me-2"></i> Publish Article
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="previewBtn">
+                        <i class="fas fa-eye me-2"></i> Preview
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Preview Modal -->
+    <div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="previewTitle">Article Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="previewContent">
+                    <!-- Preview content will be inserted here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Custom styling for the form */
+    .form-control, .form-select {
+        border-radius: 0.5rem;
+        padding: 1rem;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #6a14eb;
+        box-shadow: 0 0 0 0.25rem rgba(106, 20, 235, 0.1);
+    }
+    
+    textarea.form-control {
+        min-height: 300px;
+    }
+    
+    .form-floating label {
+        color: #6c757d;
+        padding: 1rem 1.25rem;
+    }
+    
+    .btn-primary {
+        background-color: #6a14eb;
+        border: none;
+        padding: 0.8rem 2rem;
+        font-weight: 500;
+    }
+    
+    .btn-primary:hover {
+        background-color: #4a0d9b;
+    }
+    
+    /* Markdown hints */
+    .markdown-hint {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+    }
+    
+    .markdown-hint code {
+        background-color: #e9ecef;
+        padding: 0.2rem 0.4rem;
+        border-radius: 0.25rem;
+        font-size: 0.85em;
+    }
+</style>
+
+<script>
+    // Preview functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const previewBtn = document.getElementById('previewBtn');
+        const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+        
+        previewBtn.addEventListener('click', function() {
+            document.getElementById('previewTitle').textContent = document.getElementById('{{ form.title.id_for_label }}').value || 'Untitled Article';
+            
+            // Simple markdown preview (for a complete solution, consider a markdown library)
+            const content = document.getElementById('{{ form.content.id_for_label }}').value;
+            document.getElementById('previewContent').innerHTML = content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // bold
+                .replace(/\*(.*?)\*/g, '<em>$1</em>') // italic
+                .replace(/^# (.*$)/gm, '<h3>$1</h3>') // h1
+                .replace(/^## (.*$)/gm, '<h4>$1</h4>') // h2
+                .replace(/\n/g, '<br>'); // line breaks
+            
+            previewModal.show();
+        });
+        
+        // Form validation
+        (function () {
+            'use strict'
+            const forms = document.querySelectorAll('.needs-validation')
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+    });
+</script>
+{% endblock %}

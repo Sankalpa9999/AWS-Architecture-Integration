@@ -1,0 +1,49 @@
+{% extends 'dashboards/dashboard_parent.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Session Reports</h2>
+    {% for report in reports %}
+        <div class="card my-3">
+            <div class="card-body">
+                <h5 class="card-title">
+                    {{ report.child.full_name }} - {{ report.session_date }}
+                </h5>
+                <p class="card-text">
+                    {{ report.summary|truncatewords:40 }}
+                </p>
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'download_child_reports_pdf' %}?report_id={{ report.id }}" class="btn btn-outline-primary">
+                        <i class="fas fa-file-pdf me-1"></i> Download PDF
+                    </a>
+                    <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#reportModal{{ report.id }}">
+                        <i class="fas fa-eye me-1"></i> Show Details
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for report details -->
+        <div class="modal fade" id="reportModal{{ report.id }}" tabindex="-1" aria-labelledby="modalLabel{{ report.id }}" aria-hidden="true">
+          <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="modalLabel{{ report.id }}">Session Report - {{ report.child.full_name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p><strong>Date:</strong> {{ report.session_date }}</p>
+                <p><strong>Counselor:</strong> {{ report.counselor.full_name }}</p>
+                <hr>
+                <p>{{ report.summary|linebreaks }}</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+    {% empty %}
+        <p>No reports available.</p>
+    {% endfor %}
+</div>
+{% endblock %}

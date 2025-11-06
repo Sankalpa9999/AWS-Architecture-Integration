@@ -1,0 +1,356 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Registration | NimbusCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="shortcut icon" href="{%static 'img/favicon.png'%}" type="image/x-icon">
+
+    <style>
+        :root {
+            --admin-primary: #2a2a72;
+            --admin-secondary: #009ffd;
+            --admin-accent: #ffa400;
+            --admin-dark: #0f0e17;
+            --admin-light: #fffffe;
+            --admin-danger: #e53170;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--admin-dark) 0%, #232946 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--admin-light);
+        }
+        
+        .admin-register-container {
+            background: rgba(15, 14, 23, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 550px;
+            padding: 2.5rem;
+            margin: 2rem;
+            border-top: 5px solid var(--admin-accent);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .admin-register-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--admin-primary), var(--admin-secondary));
+        }
+        
+        .admin-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .admin-header h2 {
+            color: var(--admin-light);
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, var(--admin-secondary), var(--admin-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .admin-icon {
+            font-size: 2.5rem;
+            color: var(--admin-accent);
+            margin-bottom: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 164, 0, 0.1);
+            border: 2px solid var(--admin-accent);
+            box-shadow: 0 0 20px rgba(255, 164, 0, 0.2);
+        }
+        
+        .admin-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+            max-width: 80%;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .form-group {
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: var(--admin-light);
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-control {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 14px 18px;
+            color: var(--admin-light);
+            width: 100%;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--admin-accent);
+            box-shadow: 0 0 0 0.25rem rgba(255, 164, 0, 0.15);
+            color: white;
+        }
+        
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.95rem;
+        }
+        
+        .btn-admin {
+            background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+            border: none;
+            color: white;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 1.5rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 159, 253, 0.3);
+        }
+        
+        .btn-admin:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 159, 253, 0.4);
+        }
+        
+        .btn-admin:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-admin i {
+            margin-right: 10px;
+        }
+        
+        .errorlist {
+            color: var(--admin-danger);
+            list-style: none;
+            padding-left: 0;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 18px;
+            top: 42px;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .password-toggle:hover {
+            color: var(--admin-accent);
+        }
+        
+        .admin-alert {
+            background: rgba(229, 49, 112, 0.15);
+            border-left: 4px solid var(--admin-danger);
+            padding: 1rem;
+            margin-bottom: 2rem;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .admin-alert i {
+            color: var(--admin-danger);
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .security-notice {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 1.5rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 576px) {
+            .admin-register-container {
+                padding: 2rem 1.5rem;
+            }
+            
+            .admin-header h2 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-register-container">
+        <div class="admin-header">
+            <div class="admin-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <h2>Administrator Setup</h2>
+            <p class="admin-subtitle">Create a new privileged administrator account for NimbusCare system management</p>
+        </div>
+        
+        {% if form.errors %}
+        <div class="admin-alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <div>
+                <strong>Security Notice:</strong> Please correct the following errors to proceed with administrator account creation.
+            </div>
+        </div>
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_username">Administrator Username</label>
+                <input type="text" name="username" id="id_username" class="form-control" placeholder="Enter unique admin identifier" required>
+                {% if form.username.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.username.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_email"> Email</label>
+                <input type="email" name="email" id="id_email" class="form-control" placeholder="admin@nimbuscare.org" required>
+                {% if form.email.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.email.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_full_name">Full Legal Name</label>
+                <input type="text" name="full_name" id="id_full_name" class="form-control" placeholder="As appears on official documents" required>
+                {% if form.full_name.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.full_name.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password1">Security Passphrase</label>
+                <input type="password" name="password1" id="id_password1" class="form-control" placeholder="Minimum 12 characters with special symbols" required>
+                <i class="fas fa-eye password-toggle" id="togglePassword1"></i>
+                {% if form.password1.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.password1.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password2">Confirm Passphrase</label>
+                <input type="password" name="password2" id="id_password2" class="form-control" placeholder="Re-enter your security passphrase" required>
+                <i class="fas fa-eye password-toggle" id="togglePassword2"></i>
+                {% if form.password2.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.password2.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-admin">
+                <i class="fas fa-key"></i> Authorize Administrator
+            </button>
+            
+            <div class="security-notice">
+                <i class="fas fa-lock"></i> All credentials are encrypted and access is strictly monitored.
+                Unauthorized use is prohibited.
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Password toggle functionality
+        const togglePassword1 = document.querySelector('#togglePassword1');
+        const togglePassword2 = document.querySelector('#togglePassword2');
+        const password1 = document.querySelector('#id_password1');
+        const password2 = document.querySelector('#id_password2');
+        
+        [togglePassword1, togglePassword2].forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const target = this === togglePassword1 ? password1 : password2;
+                const type = target.getAttribute('type') === 'password' ? 'text' : 'password';
+                target.setAttribute('type', type);
+                this.classList.toggle('fa-eye-slash');
+            });
+        });
+        
+        // Security-focused placeholder enhancement
+        password1.addEventListener('focus', function() {
+            this.placeholder = "Include uppercase, numbers & special characters (!@#$%)";
+        });
+        
+        password1.addEventListener('blur', function() {
+            this.placeholder = "Minimum 12 characters with special symbols";
+        });
+        
+        // Add pulsing animation to submit button on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const btn = document.querySelector('.btn-admin');
+            btn.style.animation = 'pulse 2s infinite';
+            
+            setTimeout(() => {
+                btn.style.animation = '';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

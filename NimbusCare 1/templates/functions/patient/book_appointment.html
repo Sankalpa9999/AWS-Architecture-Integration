@@ -1,0 +1,171 @@
+{% extends 'dashboards/dashboard_patient.html' %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-lg mt-5">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center font-weight-light my-4">
+                        <i class="fas fa-calendar-check me-2"></i>Book an Appointment
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3 mb-md-0">
+                                    {{ form.counselor }}
+                                    <label for="{{ form.counselor.id_for_label }}">Counselor</label>
+                                    <div class="invalid-feedback">
+                                        Please select a counselor
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.date }}
+                                    <label for="{{ form.date.id_for_label }}">Appointment Date</label>
+                                    <div class="invalid-feedback">
+                                        Please select a valid date
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-floating mb-4">
+                            {{ form.time }}
+                            <label for="{{ form.time.id_for_label }}">Appointment Time</label>
+                            <div class="invalid-feedback">
+                                Please select a valid time
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button class="btn btn-primary btn-lg" type="submit">
+                                <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3">
+                    <div class="small">
+                        <i class="fas fa-info-circle me-1"></i> Need to reschedule? Contact our support team
+                    </div>
+                </div>
+            </div>
+            
+            {% if counselors %}
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-user-md me-2"></i>Available Counselors</h5>
+                    <div class="list-group">
+                        {% for counselor in counselors %}
+                        <a href="#" class="list-group-item list-group-item-action" data-id="{{ counselor.id }}">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ counselor.full_name }}</h6>
+                                <small class="text-success">Available</small>
+                            </div>
+                            <p class="mb-1">Specialization: {{ counselor.specialization|default:"General Counseling" }}</p>
+                            <small>Timings: {{ counselor.available_time|default:"9:00 AM – 5:00 PM" }}</small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .form-control, .form-select {
+        border-radius: 0.5rem;
+        padding: 1rem;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #6a14eb;
+        box-shadow: 0 0 0 0.25rem rgba(106, 20, 235, 0.1);
+    }
+    
+    .form-floating label {
+        color: #6c757d;
+    }
+    
+    .btn-primary {
+        background-color: #6a14eb;
+        border: none;
+        padding: 0.8rem 2rem;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-primary:hover {
+        background-color: #4a0d9b;
+    }
+    
+    .list-group-item {
+        border-radius: 0.5rem !important;
+        margin-bottom: 0.5rem;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    @media (max-width: 768px) {
+        .card {
+            margin-top: 1rem !important;
+        }
+    }
+</style>
+
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            var forms = document.getElementsByClassName('needs-validation');
+            Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+    
+    // Auto-select counselor when clicking from list
+    document.querySelectorAll('.list-group-item').forEach(item => {
+    item.addEventListener('click', function(e) {
+        e.preventDefault();
+        const name = this.querySelector('h6').textContent.trim();
+        const options = document.getElementById('{{ form.counselor.id_for_label }}').options;
+        for (let i = 0; i < options.length; i++) {
+            if (options[i].text.trim() === name) {
+                options[i].selected = true;
+                break;
+            }
+        }
+    });
+});
+
+</script>
+{% endblock %}

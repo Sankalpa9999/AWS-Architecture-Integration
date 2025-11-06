@@ -1,0 +1,166 @@
+{% extends '_base.html' %}
+{% block title %}Admin Dashboard | NimbusCare{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-header">
+  <a href="{% url 'admin_dashboard' %}" class="text-decoration-none">
+    <h4 class="mb-0"><i class="fas fa-shield-alt me-2"></i>NimbusCare</h4>
+    <small class="text-white-50">Admin Portal</small>
+  </a>
+</div>
+<div class="nav-menu mt-3">
+  <div class="nav-item">
+    <a href="{% url 'admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+      <i class="fas fa-tachometer-alt me-2"></i><span>Dashboard</span>
+    </a>
+  </div>
+  <div class="nav-item">
+    <a href="{% url 'manage_users' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_users' %}active{% endif %}">
+      <i class="fas fa-users-cog me-2"></i><span>Manage Users</span>
+    </a>
+  </div>
+  <div class="nav-item">
+    <a href="{% url 'manage_advice_articles' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_advice_articles' %}active{% endif %}">
+      <i class="fas fa-edit me-2"></i><span>Manage Advice</span>
+    </a>
+  </div>
+  <div class="nav-item mt-4 pt-3 border-top">
+    <a href="{% url 'logout' %}" class="nav-link text-danger">
+      <i class="fas fa-sign-out-alt me-2"></i><span>Logout</span>
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+  <!-- Welcome Card -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm bg-gradient-admin text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h2 class="card-title mb-1">System Administration</h2>
+              <p class="card-text opacity-75 mb-0">Oversee platform activity, users, and wellness content</p>
+            </div>
+            <div class="avatar avatar-lg bg-white text-primary rounded-circle d-flex align-items-center justify-content-center">
+              <i class="fas fa-user-shield fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3 mb-md-0">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-circle bg-primary-light text-primary mb-3 mx-auto">
+            <i class="fas fa-users fa-2x"></i>
+          </div>
+          <h6 class="text-uppercase text-muted mb-3">Total Users</h6>
+          <div class="display-4 fw-bold text-primary mb-2">{{ user_count }}</div>
+          <a href="{% url 'manage_users' %}" class="btn btn-sm btn-outline-primary">
+            <i class="fas fa-eye me-1"></i> View All
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4 mb-3 mb-md-0">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-circle bg-success-light text-success mb-3 mx-auto">
+            <i class="fas fa-file-alt fa-2x"></i>
+          </div>
+          <h6 class="text-uppercase text-muted mb-3">Advice Articles</h6>
+          <div class="display-4 fw-bold text-success mb-2">{{ article_count }}</div>
+          <a href="{% url 'manage_advice_articles' %}" class="btn btn-sm btn-outline-success">
+            <i class="fas fa-edit me-1"></i> Manage
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-circle bg-warning-light text-warning mb-3 mx-auto">
+            <i class="fas fa-calendar-check fa-2x"></i>
+          </div>
+          <h6 class="text-uppercase text-muted mb-3">Today's Sessions</h6>
+          <div class="display-4 fw-bold text-warning mb-2">{{ session_count }}</div>
+          <a href="#" class="btn btn-sm btn-outline-warning">
+            <i class="fas fa-chart-bar me-1"></i> View Activity
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0">
+          <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent System Activity</h5>
+        </div>
+        <div class="card-body">
+          <div class="text-center py-5">
+            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">System activity log will appear here</h5>
+            <p class="text-muted">Track important administrative actions and changes</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-gradient-admin {
+    background: linear-gradient(135deg, #2a2a72 0%, #009ffd 100%);
+  }
+  
+  .avatar {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .icon-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .bg-primary-light {
+    background-color: rgba(42, 42, 114, 0.1);
+  }
+  
+  .bg-success-light {
+    background-color: rgba(0, 159, 253, 0.1);
+  }
+  
+  .bg-warning-light {
+    background-color: rgba(255, 193, 7, 0.1);
+  }
+  
+  .card {
+    transition: all 0.3s ease;
+    border-radius: 0.5rem;
+  }
+  
+  .card:hover {
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  }
+</style>
+{% endblock %}

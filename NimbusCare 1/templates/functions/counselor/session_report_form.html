@@ -1,0 +1,224 @@
+{% extends 'dashboards/dashboard_counselor.html' %}
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="mb-0"><i class="fas fa-file-medical me-2"></i>Session Report</h3>
+                <span class="badge bg-primary rounded-pill">Session ID: {{ appointment.id }}</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="info-card bg-light p-3 rounded">
+                        <h5><i class="fas fa-user me-2"></i>Patient Information</h5>
+                        <div class="d-flex align-items-center mt-3">
+                            <div class="avatar avatar-lg bg-primary text-white rounded-circle me-3">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-1">{{ appointment.patient.full_name }}</h4>
+                                <p class="text-muted mb-0">@{{ appointment.patient.username }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="info-card bg-light p-3 rounded h-100">
+                        <h5><i class="fas fa-calendar-alt me-2"></i>Session Details</h5>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><strong>Date:</strong> {{ appointment.date|date:"F j, Y" }}</li>
+                            <li class="mb-2"><strong>Time:</strong> {{ appointment.time|time:"g:i A" }}</li>
+                            <li class="mb-2"><strong>Type:</strong> {{ appointment.get_session_type_display }}</li>
+                            <li><strong>Status:</strong> 
+                                <span class="badge bg-{% if appointment.status == 'approved' %}success{% else %}warning text-dark{% endif %}">
+                                    {{ appointment.get_status_display }}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" class="needs-validation" novalidate>
+                {% csrf_token %}
+                <div class="form-group mb-4">
+                    <label for="reportSummary" class="form-label">
+                        <i class="fas fa-edit me-2"></i>Session Notes
+                    </label>
+                    <textarea name="summary" id="reportSummary" class="form-control" rows="8" 
+                              placeholder="Document the session details, including observations, discussions, and recommendations..." required></textarea>
+                    <div class="form-text">
+                        Use clear, professional language. Include key discussion points, progress notes, and next steps.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                        <i class="fas fa-save me-2"></i> Save Report
+                    </button>
+                    <a href="#" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#templateModal">
+                        <i class="fas fa-lightbulb me-2"></i> View Templates
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Templates Modal -->
+<div class="modal fade" id="templateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-lightbulb me-2"></i>Report Templates</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="accordion" id="templatesAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                Progress Note Template
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne">
+                            <div class="accordion-body">
+                                <pre class="template-pre">1. Session Overview:
+- Date: [Date]
+- Duration: [Duration]
+- Modality: [Individual/Group]
+
+2. Client Presentation:
+- Mood/Affect: 
+- Appearance: 
+- Engagement Level: 
+
+3. Topics Discussed:
+- [Topic 1]
+- [Topic 2]
+
+4. Interventions Used:
+- [Intervention 1]
+- [Intervention 2]
+
+5. Progress Assessment:
+- Goals addressed: 
+- Progress noted: 
+- Challenges identified: 
+
+6. Plan for Next Session:
+- Focus areas: 
+- Homework assigned: </pre>
+                                <button class="btn btn-sm btn-outline-primary use-template" data-template="progress">
+                                    Use This Template
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                CBT Session Template
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo">
+                            <div class="accordion-body">
+                                <pre class="template-pre">Cognitive Behavioral Therapy Session Note
+
+1. Automatic Thoughts Identified:
+- [Thought 1]
+- [Thought 2]
+
+2. Cognitive Distortions:
+- [Distortion type]
+- Evidence for/against
+
+3. Behavioral Experiments:
+- Experiment conducted: 
+- Results observed: 
+
+4. Homework Review:
+- Completion status: 
+- Insights gained: 
+
+5. New Homework Assigned:
+- [Assignment details]</pre>
+                                <button class="btn btn-sm btn-outline-primary use-template" data-template="cbt">
+                                    Use This Template
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .info-card {
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .info-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .avatar {
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    textarea.form-control {
+        min-height: 300px;
+        border-radius: 0.5rem;
+    }
+    
+    .template-pre {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        white-space: pre-wrap;
+        font-family: inherit;
+    }
+    
+    .use-template {
+        margin-top: 1rem;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Template insertion
+        document.querySelectorAll('.use-template').forEach(button => {
+            button.addEventListener('click', function() {
+                const template = this.closest('.accordion-body').querySelector('pre').textContent;
+                document.getElementById('reportSummary').value = template;
+                bootstrap.Modal.getInstance(document.getElementById('templateModal')).hide();
+            });
+        });
+        
+        // Form validation
+        (function () {
+            'use strict'
+            const forms = document.querySelectorAll('.needs-validation')
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+    });
+</script>
+{% endblock %}

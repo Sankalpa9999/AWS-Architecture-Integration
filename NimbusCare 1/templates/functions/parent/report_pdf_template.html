@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #6a14eb;
+            margin-bottom: 10px;
+        }
+        .meta {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 30px;
+        }
+        .report {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 15px;
+        }
+        .report h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .report p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Session Reports</h1>
+    <p class="meta">Generated for Parent: <strong>{{ parent.full_name }}</strong></p>
+
+    {% for report in reports %}
+    <div class="report">
+        <h3>{{ report.child.full_name }} – {{ report.session_date }}</h3>
+        <p><strong>Counselor:</strong> {{ report.counselor.full_name }}</p>
+        <p><strong>Summary:</strong></p>
+        <p>{{ report.summary|linebreaksbr }}</p>
+    </div>
+    {% empty %}
+    <p>No reports available for your linked children.</p>
+    {% endfor %}
+</body>
+</html>

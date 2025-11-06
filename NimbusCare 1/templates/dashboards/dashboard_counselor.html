@@ -1,0 +1,290 @@
+{% extends '_base.html' %}
+{% block title %}Counselor Dashboard | NimbusCare{% endblock %}
+{% load humanize %}
+
+{% block sidebar %}
+<div class="sidebar-header">
+  <a href="{% url 'counselor_dashboard' %}" class="text-decoration-none">
+    <h4 class="mb-0"><i class="fas fa-user-md me-2"></i>NimbusCare</h4>
+    <small class="text-white-50">Counselor Portal</small>
+  </a>
+</div>
+<div class="nav-menu mt-3">
+  <div class="nav-item">
+    <a href="{% url 'counselor_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'counselor_dashboard' %}active{% endif %}">
+      <i class="fas fa-tachometer-alt me-2"></i><span>Dashboard</span>
+    </a>
+  </div>
+  <div class="nav-item">
+    <a href="{% url 'manage_appointments' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_appointments' %}active{% endif %}">
+      <i class="fas fa-calendar-check me-2"></i><span>Appointments</span>
+      {% if pending_appointments > 0 %}
+      <span class="badge bg-danger rounded-pill ms-auto">{{ pending_appointments }}</span>
+      {% endif %}
+    </a>
+  </div>
+  <div class="nav-item">
+    <a href="{% url 'post_advice' %}" class="nav-link {% if request.resolver_match.url_name == 'post_advice' %}active{% endif %}">
+      <i class="fas fa-edit me-2"></i><span>Advice Center</span>
+    </a>
+  </div>
+  <div class="nav-item mt-4 pt-3 border-top">
+    <a href="{% url 'logout' %}" class="nav-link text-danger">
+      <i class="fas fa-sign-out-alt me-2"></i><span>Logout</span>
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+
+  <!-- Welcome Card -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm bg-gradient-primary-to-secondary text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h2 class="card-title mb-1">Welcome, Counselor {{ request.user.full_name }}</h2>
+              <p class="card-text opacity-75 mb-0">Support patients, manage bookings, and share wellness content</p>
+            </div>
+            <div class="avatar avatar-lg bg-white text-primary rounded-circle d-flex align-items-center justify-content-center">
+              <i class="fas fa-user-md fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3 mb-md-0">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-circle bg-primary-light text-primary mb-3 mx-auto">
+            <i class="fas fa-edit fa-2x"></i>
+          </div>
+          <h6 class="text-uppercase text-muted mb-3">Advice Articles</h6>
+          <div class="display-4 fw-bold text-primary mb-2">{{ advice_count }}</div>
+          <a href="{% url 'post_advice' %}" class="btn btn-sm btn-outline-primary">
+            <i class="fas fa-plus me-1"></i> New Article
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4 mb-3 mb-md-0">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-circle bg-success-light text-success mb-3 mx-auto">
+            <i class="fas fa-calendar-check fa-2x"></i>
+          </div>
+          <h6 class="text-uppercase text-muted mb-3">Total Appointments</h6>
+          <div class="display-4 fw-bold text-success mb-2">{{ total_appointments }}</div>
+          <a href="{% url 'manage_appointments' %}" class="btn btn-sm btn-outline-success">
+            <i class="fas fa-eye me-1"></i> View All
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="icon-circle bg-warning-light text-warning mb-3 mx-auto">
+            <i class="fas fa-clock fa-2x"></i>
+          </div>
+          <h6 class="text-uppercase text-muted mb-3">Pending Requests</h6>
+          <div class="display-4 fw-bold text-warning mb-2">{{ pending_appointments }}</div>
+          <a href="{% url 'manage_appointments' %}?status=pending" class="btn btn-sm btn-outline-warning">
+            <i class="fas fa-check-circle me-1"></i> Review
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Appointments -->
+<!-- Upcoming Appointments in Cards -->
+<div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Upcoming Appointments</h5>
+          <a href="{% url 'manage_appointments' %}" class="btn btn-sm btn-outline-primary">Manage</a>
+        </div>
+        <div class="card-body">
+          {% if upcoming_appointments %}
+          <div class="row">
+            {% for appt in upcoming_appointments %}
+            <div class="col-md-6 col-lg-4 mb-4">
+              <div class="card border-left border-4 {% if appt.status == 'approved' %}border-success{% elif appt.status == 'rejected' %}border-danger{% else %}border-warning{% endif %} shadow-sm h-100">
+                <div class="card-body">
+                  <h5 class="card-title mb-1">{{ appt.patient.full_name }}</h5>
+                  <p class="text-muted mb-2">
+                    <i class="far fa-calendar-alt me-1"></i>{{ appt.date|date:"M j, Y" }}<br>
+                    <i class="far fa-clock me-1"></i>{{ appt.time|time:"g:i A" }}
+                  </p>
+                  <span class="badge {% if appt.status == 'approved' %}bg-success
+                                    {% elif appt.status == 'rejected' %}bg-danger
+                                    {% else %}bg-warning text-dark{% endif %}">
+                    {{ appt.status|capfirst }}
+                  </span>
+                  <div class="mt-3 d-flex justify-content-end">
+                    <a href="{% url 'create_session_report' appt.id %}" class="btn btn-sm btn-outline-secondary">
+                      Create Report
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No upcoming appointments found.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+  <!-- Quick Actions -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0">
+          <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+        </div>
+        <div class="card-body">
+          <div class="row text-center">
+            <div class="col-md-3 mb-3 mb-md-0">
+              <a href="{% url 'post_advice' %}" class="btn btn-action btn-primary">
+                <i class="fas fa-edit fa-2x mb-2"></i>
+                <h6>Post Advice</h6>
+              </a>
+            </div>
+            <div class="col-md-3 mb-3 mb-md-0">
+              <a href="{% url 'manage_appointments' %}" class="btn btn-action btn-success">
+                <i class="fas fa-calendar-plus fa-2x mb-2"></i>
+                <h6>Schedule Session</h6>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  .bg-gradient-primary-to-secondary {
+    background: linear-gradient(135deg, #6a14eb 0%, #2575fc 100%);
+  }
+  
+  .avatar {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .icon-circle {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .bg-primary-light {
+    background-color: rgba(106, 20, 235, 0.1);
+  }
+  
+  .bg-success-light {
+    background-color: rgba(40, 167, 69, 0.1);
+  }
+  
+  .bg-warning-light {
+    background-color: rgba(255, 193, 7, 0.1);
+  }
+  
+  .timeline {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+  
+  .timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+    padding-left: 2rem;
+  }
+  
+  .timeline-item:last-child {
+    padding-bottom: 0;
+  }
+  
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 0.5rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+  }
+  
+  .timeline-icon {
+    position: absolute;
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+  
+  .timeline-content {
+    padding-left: 1rem;
+  }
+  
+  .btn-action {
+    width: 100%;
+    height: 100%;
+    padding: 1.5rem 0.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+  
+  .card {
+    transition: all 0.3s ease;
+    border-radius: 0.5rem;
+  }
+  
+  .card:hover {
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  }
+  
+  .list-group-item {
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+  }
+  
+  .list-group-item:hover {
+    border-left-color: #6a14eb;
+    transform: translateX(2px);
+  }
+</style>
+{% endblock %}

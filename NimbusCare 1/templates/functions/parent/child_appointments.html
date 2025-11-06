@@ -1,0 +1,235 @@
+{% extends 'dashboards/dashboard_parent.html' %}
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Child Appointments</h2>
+        <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown">
+                <i class="fas fa-filter me-2"></i>Filter
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="?status=all">All Appointments</a></li>
+                <li><a class="dropdown-item" href="?status=upcoming">Upcoming</a></li>
+                <li><a class="dropdown-item" href="?status=past">Past</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Child</th>
+                            <th>Date & Time</th>
+                            <th>Counselor</th>
+                   
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr data-bs-toggle="modal" data-bs-target="#apptModal{{ appt.id }}" style="cursor: pointer;">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar avatar-sm bg-light text-primary rounded-circle me-2">
+                                        <i class="fas fa-child"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">{{ appt.patient.full_name }}</h6>
+                                        <small class="text-muted">Age: {{ appt.patient.age }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <strong>{{ appt.date|date:"M j, Y" }}</strong><br>
+                                <small class="text-muted">{{ appt.time|time:"g:i A" }}</small>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar avatar-sm bg-light text-info rounded-circle me-2">
+                                        <i class="fas fa-user-md"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">{{ appt.counselor.full_name }}</h6>
+                               
+                                    </div>
+                                </div>
+                            </td>
+                         
+                            <td>
+                                <span class="badge bg-{% if appt.status == 'approved' %}success{% elif appt.status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">
+                                    {{ appt.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apptModal{{ appt.id }}">
+                                    <i class="fas fa-eye"></i> Details
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No appointments found</h5>
+                <p class="text-muted">Your child doesn't have any scheduled sessions</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Appointment Detail Modals -->
+{% for appt in appointments %}
+<div class="modal fade" id="apptModal{{ appt.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Appointment Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3 border-0 shadow-sm">
+                            <div class="card-body">
+                                <h6><i class="fas fa-child me-2"></i>Child Information</h6>
+                                <div class="d-flex align-items-center mt-3">
+                                    <div class="avatar avatar-lg bg-primary text-white rounded-circle me-3">
+                                        <i class="fas fa-child"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1">{{ appt.patient.full_name }}</h4>
+                                        <p class="text-muted mb-0">Age: {{ appt.patient.age }}</p>
+                                        <p class="text-muted mb-0">Last Mood: 6/10 (3 days ago)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card mb-3 border-0 shadow-sm">
+                            <div class="card-body">
+                                <h6><i class="fas fa-user-md me-2"></i>Counselor Information</h6>
+                                <div class="d-flex align-items-center mt-3">
+                                    <div class="avatar avatar-lg bg-info text-white rounded-circle me-3">
+                                        <i class="fas fa-user-md"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1">{{ appt.counselor.full_name }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6><i class="fas fa-calendar-check me-2"></i>Session Details</h6>
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Date:</strong></p>
+                                <p>{{ appt.date|date:"F j, Y" }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Time:</strong></p>
+                                <p>{{ appt.time|time:"g:i A" }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Duration:</strong></p>
+                                <p>50 minutes</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Type:</strong></p>
+                                <p>{{ appt.get_session_type_display }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Status:</strong></p>
+                                <p><span class="badge bg-{% if appt.status == 'approved' %}success{% elif appt.status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">
+                                    {{ appt.get_status_display }}
+                                </span></p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Location:</strong></p>
+                                <p>Virtual (Zoom)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if appt.status == 'approved' %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Joining Instructions:</strong> A Zoom link will be sent to your email 24 hours before the session.
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                {% if appt.status == 'approved' %}
+                <a href="#" class="btn btn-primary"><i class="fas fa-calendar-plus me-2"></i>Add to Calendar</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+    .avatar {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .avatar-lg {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(106, 20, 235, 0.05);
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+        border-radius: 0.5rem;
+    }
+    
+    .card:hover {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .dropdown-menu {
+        border-radius: 0.5rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Make entire row clickable for modal
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', function(e) {
+                if (!e.target.closest('button')) {
+                    const modalId = this.getAttribute('data-bs-target');
+                    if (modalId) {
+                        const modal = new bootstrap.Modal(document.querySelector(modalId));
+                        modal.show();
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
